@@ -22,7 +22,7 @@ hk = "2.15.0"
 # does not know mise's `jactionlint` shorthand, so the backend is spelled out.
 "aqua:jdx/jactionlint" = "2.7.1"
 shellcheck = "0.12.0"
-node = "26.14.0"
+node = "26.15.0"
 
 [tasks.bootstrap]
 description = "Install pi dependencies and git hooks"
