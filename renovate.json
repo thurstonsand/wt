@@ -93,9 +93,19 @@
       "enabled": false
     },
     {
-      "description": "pi-wt follows Pi releases as they ship, so Pi skips the minimum release age that holds every other dependency",
+      "description": "Match the harness and first-party release-age exemptions in plugins/pi/.npmrc, including the harness platform packages.",
       "matchDatasources": ["npm"],
-      "matchPackageNames": ["@earendil-works/**"],
+      "matchPackageNames": [
+        "@earendil-works/**",
+        "@anthropic-ai/claude-code*",
+        "@anthropic-ai/claude-agent-sdk*",
+        "@openai/codex*",
+        "@thurstonsand/**",
+        "pi-sessions",
+        "doppelclaude",
+        "http-doppelclaude",
+        "pi-doppelclaude"
+      ],
       "minimumReleaseAge": null
     },
     {
