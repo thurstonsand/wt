@@ -16,7 +16,7 @@ enter = "mise bootstrap --yes --quiet"
 [tools]
 go = "1.27.5"
 golangci-lint = "2.16.0"
-goreleaser = "2.20.5"
+goreleaser = "2.20.6"
 hk = "2.16.0"
 # hk's check and fix hooks run jactionlint, which runs shellcheck over every `run:` script. Renovate
 # does not know mise's `jactionlint` shorthand, so the backend is spelled out.
