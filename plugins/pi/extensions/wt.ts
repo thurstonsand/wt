@@ -5,16 +5,20 @@ import { createMoveCommand } from "./wt/commands/move.ts";
 import { getDirectoryCompletions } from "./wt/directory-completion.ts";
 import { MIGRATION_NOTICE_TYPE } from "./wt/migration-notice.ts";
 import { renderMigrationNotice } from "./wt/migration-renderer.ts";
+import { registerFolder, unregisterFolder } from "./wt/open-sessions.ts";
 import { isWtInstalled } from "./wt/process.ts";
 
 export default async function wtExtension(pi: ExtensionAPI): Promise<void> {
   let cwd: string;
 
-  pi.on("session_start", (_event, ctx) => {
+  const installed = await isWtInstalled();
+  pi.on("session_start", async (_event, ctx) => {
     cwd = ctx.cwd;
+    if (installed) await registerFolder(cwd);
   });
 
-  if (await isWtInstalled()) {
+  if (installed) {
+    pi.on("session_shutdown", unregisterFolder);
     pi.registerCommand(
       "wt",
       createWtCommand((prefix) => getWtCompletions(prefix, cwd)),

@@ -1,0 +1,24 @@
+{
+  "name": "@thurstonsand/roam-wt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./contract.ts"
+  },
+  "scripts": {
+    "test": "node --import @earendil-works/pi-roam/v1/testing/register --test test/*.test.ts",
+    "check": "tsc -p . && pi-roam plugin check ."
+  },
+  "dependencies": {
+    "@thurstonsand/pi-wt": "file:../pi"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/node": "^24",
+    "typescript": "^5.9"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-roam": "^1.10.0"
+  }
+}

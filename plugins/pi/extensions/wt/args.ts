@@ -40,13 +40,3 @@ export function parseSubcommand(args: string[]): { command: WtSubcommand; args: 
   }
   return { command: command as WtSubcommand, args: args.slice(1) };
 }
-
-export function injectFlag(args: string[], flag: string): string[] {
-  const separator = args.indexOf("--");
-  const options = separator < 0 ? args : args.slice(0, separator);
-  const positionals = separator < 0 ? [] : args.slice(separator);
-  const filtered = options.filter(
-    (argument) => argument !== flag && !argument.startsWith(`${flag}=`),
-  );
-  return [...filtered, flag, ...positionals];
-}

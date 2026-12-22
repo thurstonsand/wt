@@ -3,10 +3,10 @@ import type { AutocompleteItem } from "@earendil-works/pi-tui";
 import { parseSubcommand, tokenizeCommandArgs, type WtSubcommand } from "./args.ts";
 import { runCheckout } from "./commands/checkout.ts";
 import { runFork } from "./commands/fork.ts";
-import { runMerge } from "./commands/merge.ts";
 import { runRebranch } from "./commands/rebranch.ts";
-import { runRemove } from "./commands/remove.ts";
 import { errorText } from "./notifications.ts";
+import { checkOpenSessions } from "./open-sessions.ts";
+import { removeSourceAfterSessionHandoff } from "./source-removal.ts";
 
 async function dispatch(
   command: WtSubcommand,
@@ -22,12 +22,12 @@ async function dispatch(
       await runCheckout(command, args, ctx);
       return;
     case "rm":
-      await runRemove(args, ctx);
-      return;
     case "merge":
-      await runMerge(args, ctx);
+      await checkOpenSessions(command, args, ctx.cwd);
+      await removeSourceAfterSessionHandoff(ctx, command, args);
       return;
     case "rebranch":
+      await checkOpenSessions(command, args, ctx.cwd);
       await runRebranch(args, ctx);
   }
 }

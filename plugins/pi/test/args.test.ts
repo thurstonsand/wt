@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { injectFlag, parseSubcommand, tokenizeCommandArgs } from "../extensions/wt/args.ts";
+import { parseSubcommand, tokenizeCommandArgs } from "../extensions/wt/args.ts";
 import { completionRequest, parseCompletions } from "../extensions/wt/autocomplete.ts";
+import { injectFlag } from "../extensions/wt/core.ts";
 
 describe("command arguments", () => {
   it("preserves quoted flag values", () => {

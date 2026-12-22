@@ -1,9 +1,15 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, realpath, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { type ExtensionCommandContext, SessionManager } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it } from "vitest";
 import { migrateSession } from "../extensions/wt/migration.ts";
+import {
+  checkOpenSessions,
+  registerFolder,
+  unregisterFolder,
+} from "../extensions/wt/open-sessions.ts";
 import { pathContains } from "../extensions/wt/paths.ts";
 import {
   discardPreparedMigration,
@@ -58,6 +64,22 @@ function prepareFixtureMigration(manager: SessionManager, oldPath: string, desti
 }
 
 describe("session migration", () => {
+  it("protects a live peer in a subdirectory but ignores this process and exited peers", async () => {
+    const root = await realpath(await mkdtemp(join(tmpdir(), "pi-wt-")));
+    const agent = join(root, "agent");
+    process.env.PI_CODING_AGENT_DIR = agent;
+    execFileSync("git", ["init", "-q", root]);
+    await registerFolder(root);
+    const live = join(agent, "wt-open", String(process.ppid));
+    await writeFile(live, join(root, "src"));
+    await expect(checkOpenSessions("rm", ["-f"], root)).rejects.toThrow("Another open session");
+    await unlink(live);
+    const exited = spawnSync(process.execPath, ["--version"]);
+    await writeFile(join(agent, "wt-open", String(exited.pid)), root);
+    await checkOpenSessions("rm", [], root);
+    await unregisterFolder();
+  });
+
   it("rewrites only cwd while preserving identity, filename, and entries", async () => {
     const root = await mkdtemp(join(tmpdir(), "pi-wt-"));
     process.env.PI_CODING_AGENT_DIR = join(root, "agent");

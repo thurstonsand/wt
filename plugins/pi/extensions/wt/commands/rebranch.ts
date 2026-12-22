@@ -1,5 +1,5 @@
 import type { ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
-import { injectFlag } from "../args.ts";
+import { injectFlag } from "../core.ts";
 import { isPersisted, migrateSession } from "../migration.ts";
 import { notifyStderr } from "../notifications.ts";
 import { execWt, WtError } from "../process.ts";

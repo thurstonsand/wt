@@ -184,6 +184,10 @@ pi install npm:@thurstonsand/pi-wt
 
 The extension provides `/mv <dir>` for moving a live session to any directory. When `wt` is installed, it also provides `/wt fork`, `checkout`/`co`, `rm`, `merge`, and `rebranch` for session-aware worktree operations. Moves preserve the conversation and session ID without restarting pi. It also includes the `wt` skill, which teaches the agent how to use the tool. See [`plugins/pi/README.md`](plugins/pi/README.md) for details.
 
+## Pi Roam plugin
+
+The [Worktrees plugin](plugins/roam/README.md) runs `wt` on the session's machine. Ask the agent to fork a worktree, search for `wt` in ⌘K, or choose **Worktrees…** from the session's rail menu. The conversation and Changes pane follow the worktree.
+
 ---
 
 ## Command reference

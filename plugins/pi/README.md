@@ -31,6 +31,8 @@ Move the session as part of a `wt` worktree operation:
 /wt rebranch <branch> [flags]
 ```
 
+`/wt rm`, `/wt merge` and `/wt rebranch` refuse to change a worktree another live pi-wt process uses, including from a subdirectory. Merge checks the parent too. Each process records its folder under `wt-open` in the Pi agent directory until the session closes. Saved sessions don't block cleanup.
+
 ## Skill
 
 The package ships the `wt` skill teaching the agent the worktree workflows and when to hand an operation back to you as a `/wt` or `/mv` command. Disable it from `pi config` if you only want `/mv`.

@@ -1,0 +1,156 @@
+.start,
+.row,
+.card {
+  font: var(--semantic-typography-ui-secondary);
+  color: var(--semantic-color-text-secondary);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.start {
+  margin: 12px auto 0;
+  position: relative;
+  width: min(100%, 390px);
+}
+.card,
+.question,
+.menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+}
+.card,
+.menu {
+  background: var(--semantic-color-background-surface);
+  border: 1px solid var(--semantic-color-border-secondary);
+  box-shadow: 0 5px 18px #0002;
+  padding: 14px;
+  margin-top: 6px;
+}
+.row {
+  flex: none;
+  padding: 7px 8px 10px;
+  border-bottom: 1px solid var(--semantic-color-border-secondary);
+}
+.line,
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.line strong,
+.card strong,
+.chip {
+  color: var(--semantic-color-text-primary);
+}
+.line strong,
+.summary {
+  flex: 1 1 105px;
+  min-width: 0;
+}
+.chip,
+.primary,
+.quiet,
+.danger,
+.more,
+.menu button,
+.segment button {
+  background: transparent;
+  border: 0;
+  padding: 5px 9px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.chip {
+  margin: auto;
+  border-radius: 24px;
+  background: var(--semantic-color-background-fill-secondary);
+  padding-inline: 13px;
+}
+.chip svg,
+.line svg {
+  width: 16px;
+  height: 16px;
+}
+.primary {
+  background: #226886;
+  color: white;
+}
+.danger {
+  background: var(--semantic-color-background-fill-primary-negative, #a53737);
+  color: white;
+}
+.primary:hover,
+.danger:hover {
+  filter: brightness(1.15);
+}
+.menu button,
+.quiet,
+.more,
+.segment button {
+  color: inherit;
+}
+.more {
+  font-size: 17px;
+  line-height: 1;
+}
+.menu {
+  gap: 1px;
+  padding: 4px;
+  margin-left: auto;
+  width: fit-content;
+}
+.menu button {
+  text-align: left;
+}
+.segment button {
+  padding: 3px 6px;
+}
+.row button:disabled,
+.start button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.field {
+  font: inherit;
+  font-family: monospace;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 4px;
+  border: none;
+  border-bottom: 1px solid var(--semantic-color-border-primary);
+  color: var(--semantic-color-text-primary);
+  background: transparent;
+}
+.field:focus {
+  outline: none;
+  border-color: #3183a2;
+}
+.segment {
+  display: flex;
+  border: 1px solid var(--semantic-color-border-secondary);
+}
+.quiet:hover,
+.menu button:hover,
+.more:hover,
+.chip:hover,
+.segment button[aria-pressed="true"] {
+  background: var(--semantic-color-background-fill-ghost-neutral-hover);
+  color: var(--semantic-color-text-primary);
+}
+.row [role="alert"],
+.card [role="alert"],
+.menu .negative {
+  color: var(--semantic-color-text-negative);
+}
+.card .line > [data-sessions-location] {
+  flex: 1;
+  height: auto;
+  text-align: left;
+}
+.card .line > [data-sessions-location] > span:not([aria-hidden]) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -1,32 +1,31 @@
 import type { ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
+import { prepareRemoval } from "./core.ts";
 import { isPersisted, migrateSession } from "./migration.ts";
-import { notifyResult } from "./notifications.ts";
+import { notifyResult, notifyStderr } from "./notifications.ts";
 import { pathContains } from "./paths.ts";
-import type { WtResult } from "./process.ts";
-
-export interface SourceRemovalOptions {
-  sourcePath: string;
-  destination: string | undefined;
-  finish(): Promise<WtResult>;
-  inMemoryWarning: string;
-}
+import { runWt } from "./process.ts";
 
 export async function removeSourceAfterSessionHandoff(
   ctx: ExtensionCommandContext,
-  options: SourceRemovalOptions,
+  command: "merge" | "rm",
+  args: string[],
 ): Promise<void> {
-  const sessionInSource = await pathContains(options.sourcePath, ctx.cwd);
+  const removal = await prepareRemoval(runWt, ctx.cwd, command, args);
+  notifyStderr(ctx, removal.result);
+  const sessionInSource = await pathContains(removal.sourcePath, ctx.cwd);
   if (!isPersisted(ctx) || !sessionInSource) {
-    notifyResult(ctx, await options.finish());
+    notifyResult(ctx, await removal.finish());
     if (!isPersisted(ctx) && sessionInSource) {
-      ctx.ui.notify(options.inMemoryWarning, "warning");
+      ctx.ui.notify(
+        "Worktree removed. This in-memory session cannot move; use `wt cd` in a terminal.",
+        "warning",
+      );
     }
     return;
   }
 
-  if (!options.destination) throw new Error("wt did not report a landing worktree");
-  await migrateSession(ctx, options.destination, {
-    deletedWorktree: options.sourcePath,
-    afterSwitch: options.finish,
+  await migrateSession(ctx, removal.destination(), {
+    deletedWorktree: removal.sourcePath,
+    afterSwitch: removal.finish,
   });
 }
