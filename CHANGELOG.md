@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-22
+
 ### Added
 
 - The Pi Roam plugin now ships in the npm package. Install it with `pi-roam plugin install npm:@thurstonsand/pi-wt`. If you ran it from a checkout, remove that folder source from Roam: the plugin moved from `plugins/roam` to `plugins/pi`.

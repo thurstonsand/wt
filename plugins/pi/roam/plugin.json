@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
   "name": "wt.worktrees",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "title": "Worktrees",
   "description": "Run wt on the session machine and move the conversation with its worktree.",
   "icon": "call_split",
