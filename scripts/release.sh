@@ -43,13 +43,15 @@ mv "$changelog.tmp" "$changelog"
 
 # The wt binary needs no edit: goreleaser stamps it with the tag's version at build time.
 (cd plugins/pi && npm version "$version" --no-git-tag-version >/dev/null)
-plugin=plugins/wt/.claude-plugin/plugin.json
-sed "s/^  \"version\": \"[^\"]*\",$/  \"version\": \"$version\",/" "$plugin" >"$plugin.tmp"
-mv "$plugin.tmp" "$plugin"
+plugins=(plugins/pi/roam/plugin.json plugins/wt/.claude-plugin/plugin.json)
+for plugin in "${plugins[@]}"; do
+  sed "s/^  \"version\": \"[^\"]*\",$/  \"version\": \"$version\",/" "$plugin" >"$plugin.tmp"
+  mv "$plugin.tmp" "$plugin"
+done
 
 scripts/check-changelog.sh "$version"
 
-git add "$changelog" plugins/pi/package.json plugins/pi/package-lock.json "$plugin"
+git add "$changelog" plugins/pi/package.json plugins/pi/package-lock.json "${plugins[@]}"
 git commit --quiet -m "chore(release): $version"
 # --cleanup=whitespace keeps the section's `##` and `###` headings, which git's default cleanup
 # strips as comments.

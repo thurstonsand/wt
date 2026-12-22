@@ -2,7 +2,7 @@
   "name": "@thurstonsand/pi-wt",
   "version": "1.18.0",
   "type": "module",
-  "description": "Move live pi sessions between directories and wt worktrees",
+  "description": "Move live pi and Pi Roam sessions between directories and wt worktrees",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -24,10 +24,17 @@
   },
   "files": [
     "extensions",
+    "roam",
+    "!roam/test",
     "skills",
     "README.md",
     "CHANGELOG.md"
   ],
+  "chord": {
+    "plugins": [
+      "roam"
+    ]
+  },
   "pi": {
     "extensions": [
       "./extensions/wt.ts"
@@ -38,15 +45,16 @@
   },
   "scripts": {
     "prepack": "cp ../../CHANGELOG.md CHANGELOG.md",
-    "lint": "biome check .",
+    "lint": "biome check . && pi-roam plugin check .",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "check": "biome check . && tsc --noEmit && vitest run"
+    "typecheck": "tsc --noEmit && tsc -p roam",
+    "test": "vitest run && node --import @earendil-works/pi-roam/v1/testing/register --test roam/test/*.test.ts",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@earendil-works/pi-coding-agent": "^1.5.2",
+    "@earendil-works/pi-roam": "^1.11.0",
     "@earendil-works/pi-tui": "^1.5.2",
     "@types/node": "^24.13.3",
     "typescript": "^7.0.0",
@@ -54,7 +62,13 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-roam": "^1.10.0",
     "@earendil-works/pi-tui": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-roam": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"

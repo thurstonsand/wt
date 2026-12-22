@@ -1,8 +1,4 @@
-import {
-  checkWorktrees,
-  outbound,
-  prepareRemoval,
-} from "@thurstonsand/pi-wt/extensions/wt/core.ts";
+import { checkWorktrees, outbound, prepareRemoval } from "../extensions/wt/core.ts";
 import type { Request, State } from "./contract.ts";
 
 type Exec = (argv: string[], cwd: string) => Promise<{ stdout: string; stderr: string }>;

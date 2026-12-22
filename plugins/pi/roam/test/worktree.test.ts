@@ -13,7 +13,7 @@ function repository(t: TestContext) {
   const env = {
     ...process.env,
     WT_HOME: join(root, "wt"),
-    PATH: `${resolve(import.meta.dirname, "../../../bin")}:${process.env.PATH}`,
+    PATH: `${resolve(import.meta.dirname, "../../../../bin")}:${process.env.PATH}`,
   };
   const repo = join(root, "orchard");
   function git(...args: string[]) {

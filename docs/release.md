@@ -5,7 +5,7 @@
 - Go module source through the public Go proxy
 - signed and notarized binaries through GitHub Releases
 - the `wt` cask in `thurstonsand/homebrew-tap`
-- the `@thurstonsand/pi-wt` package on npm
+- the `@thurstonsand/pi-wt` package on npm, which carries both the pi extension and the Pi Roam plugin
 
 The release workflow runs the Go and Pi extension gates before publishing. GoReleaser cross-compiles the CLI, injects the tag-derived version, signs and notarizes Darwin binaries, creates archives and checksums, publishes the GitHub Release, and updates the Homebrew tap. The npm job publishes only after the binary release succeeds.
 

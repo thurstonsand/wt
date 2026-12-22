@@ -1,23 +1,21 @@
 # Worktrees
 
-Install `wt`, Git and a POSIX shell on each machine where you run sessions. With [Pi Roam](https://pi.dev/roam) running, install the plugin from the root of this checkout:
+Install `wt`, Git and a POSIX shell on each machine where you run sessions. With [Pi Roam](https://pi.dev/roam) running, install the plugin:
 
 ```sh
-npm --prefix plugins/roam ci --ignore-scripts
-pi-roam plugin install "$PWD/plugins/roam"
+pi-roam plugin install npm:@thurstonsand/pi-wt
 ```
 
-Keep the checkout in place. Roam loads the plugin from that folder. Run `pi-roam apply` after local edits. Roam rejects imports and symlinks outside the plugin, so npm installs a copy of the adjacent pi-wt package. After editing its shared core, repeat the `npm ci` step and restart Roam.
+It comes in the same package as the [pi extension](../README.md), from the first release after 1.18.0. Roam checks npm for updates daily and offers them on its Plugins page.
 
-For development, the Pi Roam installer supplies the SDK. After `npm ci`, link the installed SDK to run checks and Git integration tests. The SDK is also available on npm as `@earendil-works/pi-roam`:
+To work on it, install the package's folder from a checkout. Run `pi-roam apply` after each edit:
 
 ```sh
-mise run build
-mkdir -p plugins/roam/node_modules/@earendil-works
-ln -s "$HOME/.local/share/pi/install/current/node_modules/@earendil-works/pi-roam" plugins/roam/node_modules/@earendil-works/pi-roam
-npm --prefix plugins/roam run check
-npm --prefix plugins/roam test
+npm --prefix plugins/pi ci --ignore-scripts
+pi-roam plugin install "$PWD/plugins/pi"
 ```
+
+`mise run check` type-checks the plugin and `mise run test` runs its Git integration tests against `bin/wt`.
 
 ## Start in a worktree
 

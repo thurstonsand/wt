@@ -50,7 +50,7 @@ top="${released[0]:-}"
 manifest_version() {
   sed -n 's/^  "version": "\([^"]*\)",$/\1/p' "$1"
 }
-for manifest in plugins/pi/package.json plugins/wt/.claude-plugin/plugin.json; do
+for manifest in plugins/pi/package.json plugins/pi/roam/plugin.json plugins/wt/.claude-plugin/plugin.json; do
   version="$(manifest_version "$manifest")"
   [[ "$version" == "$top" ]] || fail "$manifest says ${version:-no version}, but $changelog's latest release is $top"
 done

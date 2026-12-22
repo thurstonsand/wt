@@ -53,7 +53,7 @@ If the section needed edits, commit them as `docs(changelog): …`, push to `mai
 mise run release X.Y.Z
 ```
 
-It refuses unless `main` is checked out, clean, equal to `origin/main` and green in CI, `## [Unreleased]` has entries, and `X.Y.Z` is newer than the latest release; then it runs `mise run release-check`. It then moves the Unreleased entries under `## [X.Y.Z] - <today, UTC>`, writes `X.Y.Z` into `plugins/pi/package.json` (and its lock) and `plugins/wt/.claude-plugin/plugin.json`, commits `chore(release): X.Y.Z`, creates the annotated tag from that section, and pushes `main` and the tag together. The `wt` binary takes its version from the tag at build time.
+It refuses unless `main` is checked out, clean, equal to `origin/main` and green in CI, `## [Unreleased]` has entries, and `X.Y.Z` is newer than the latest release; then it runs `mise run release-check`. It then moves the Unreleased entries under `## [X.Y.Z] - <today, UTC>`, writes `X.Y.Z` into `plugins/pi/package.json` (and its lock), `plugins/pi/roam/plugin.json` and `plugins/wt/.claude-plugin/plugin.json`, commits `chore(release): X.Y.Z`, creates the annotated tag from that section, and pushes `main` and the tag together. The `wt` binary takes its version from the tag at build time.
 
 Confirm the tag message kept its headings:
 
