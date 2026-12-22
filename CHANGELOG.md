@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-22
+
 ### Added
 
 - The Pi Roam plugin lets you start a session in a new worktree and merge it back from the Changes pane. You and your agent can list, fork, check out, merge, remove and rebranch worktrees. You can archive the session when you remove its worktree.
