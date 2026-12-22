@@ -16,7 +16,7 @@
   "devDependencies": {
     "@types/react": "^19",
     "@types/node": "^24",
-    "typescript": "^5.9"
+    "typescript": "^7.0.0"
   },
   "peerDependencies": {
     "@earendil-works/pi-roam": "^1.10.0"

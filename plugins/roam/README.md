@@ -9,7 +9,7 @@ pi-roam plugin install "$PWD/plugins/roam"
 
 Keep the checkout in place. Roam loads the plugin from that folder. Run `pi-roam apply` after local edits. Roam rejects imports and symlinks outside the plugin, so npm installs a copy of the adjacent pi-wt package. After editing its shared core, repeat the `npm ci` step and restart Roam.
 
-For development, the nightly installer supplies the Roam SDK, which isn't on npm yet. After `npm ci`, link the installed SDK to run checks and Git integration tests:
+For development, the Pi Roam installer supplies the SDK. After `npm ci`, link the installed SDK to run checks and Git integration tests. The SDK is also available on npm as `@earendil-works/pi-roam`:
 
 ```sh
 mise run build
