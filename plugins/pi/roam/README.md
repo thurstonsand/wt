@@ -6,7 +6,20 @@ Install `wt`, Git and a POSIX shell on each machine where you run sessions. With
 pi-roam plugin install npm:@thurstonsand/pi-wt
 ```
 
-It comes in the same package as the [pi extension](../README.md), from the first release after 1.18.0. Roam checks npm for updates daily and offers them on its Plugins page.
+It comes in the same package as the [pi extension](../README.md), from 1.19.0. Roam checks npm for updates daily and offers them on its Plugins page.
+
+### Roam from the pi.dev installer
+
+If you installed Roam with the pi.dev installer, that command fails with "npm isn't available to this Pi", because those builds include no npm. Install the package with your own npm, then give Roam its folder:
+
+```sh
+npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-wt
+pi-roam plugin install ~/.pi/roam-plugins/node_modules/@thurstonsand/pi-wt
+```
+
+Keep the folder in place. To update, run `npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-wt@latest`, then restart Roam with `pi-roam restart`.
+
+### From a checkout
 
 To work on it, install the package's folder from a checkout. Run `pi-roam apply` after each edit:
 

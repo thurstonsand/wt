@@ -190,6 +190,8 @@ The extension provides `/mv <dir>` for moving a live session to any directory. W
 pi-roam plugin install npm:@thurstonsand/pi-wt
 ```
 
+This fails on Roam builds from the pi.dev installer, which include no npm. [Install it from a folder](plugins/pi/roam/README.md#roam-from-the-pidev-installer) there.
+
 The [Worktrees plugin](plugins/pi/roam/README.md) runs `wt` on the session's machine. Ask the agent to fork a worktree, search for `wt` in ⌘K, or choose **Worktrees…** from the session's rail menu. The conversation and Changes pane follow the worktree.
 
 ---
