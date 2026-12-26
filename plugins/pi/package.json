@@ -2,7 +2,7 @@
   "name": "@thurstonsand/pi-wt",
   "version": "1.19.0",
   "type": "module",
-  "description": "Move live pi and Pi Roam sessions between directories and wt worktrees",
+  "description": "Run wt on the session machine and move the conversation with its worktree.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,6 +15,7 @@
   },
   "keywords": [
     "pi-package",
+    "pi-roam-plugin",
     "session",
     "git",
     "worktree"
