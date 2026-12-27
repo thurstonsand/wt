@@ -5,7 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/thurstonsand/wt/internal/shell"
 	"github.com/thurstonsand/wt/internal/worktree"
 )
 
@@ -45,9 +44,8 @@ func newCheckoutCmd() *cobra.Command {
 				}
 			}
 
-			out := cmd.OutOrStdout()
-			_, _ = fmt.Fprintf(out, "Checked out %q\n", wt.Name)
-			shell.PrintWithCD(wt.WorktreePath)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Checked out %q\n", wt.Name)
+			printDestination(cmd, wt.WorktreePath)
 			return nil
 		},
 	}

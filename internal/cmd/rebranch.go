@@ -5,7 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/thurstonsand/wt/internal/shell"
 	"github.com/thurstonsand/wt/internal/worktree"
 )
 
@@ -38,7 +37,7 @@ Examples:
 		Args:              cobra.ExactArgs(1),
 		ValidArgsFunction: cobra.NoFileCompletions,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			mgr, err := defaultManager()
+			mgr, err := managerFromMain()
 			if err != nil {
 				return err
 			}
@@ -54,13 +53,13 @@ Examples:
 					printRebranchConflict(cmd, res)
 				}
 				if res != nil && res.Moved {
-					shell.PrintWithCD(res.WorktreePath)
+					printDestination(cmd, res.WorktreePath)
 				}
 				return err
 			}
 
 			printRebranchSuccess(cmd, res)
-			shell.PrintWithCD(res.WorktreePath)
+			printDestination(cmd, res.WorktreePath)
 			return nil
 		},
 	}
@@ -74,25 +73,25 @@ Examples:
 }
 
 func printRebranchSuccess(cmd *cobra.Command, res *worktree.RebranchResult) {
-	out := cmd.OutOrStdout()
-	_, _ = fmt.Fprintf(out, "Rebranched %q onto %q as %q\n", res.WorktreeName, res.Baseline, res.NewBranch)
+	msg := cmd.ErrOrStderr()
+	_, _ = fmt.Fprintf(msg, "Rebranched %q onto %q as %q\n", res.WorktreeName, res.Baseline, res.NewBranch)
 	if !res.IndexRestored {
-		_, _ = fmt.Fprintln(out, "  note: staged/unstaged split could not be preserved; changes are unstaged")
+		_, _ = fmt.Fprintln(msg, "  note: staged/unstaged split could not be preserved; changes are unstaged")
 	}
 	if res.StaleCommits > 0 {
-		_, _ = fmt.Fprintf(out, "  the previous branch %q (%s) was left behind\n", res.OldBranch, commitCountText(res.StaleCommits))
-		_, _ = fmt.Fprintf(out, "  recover its commits, or drop it with: wt prune --all\n")
+		_, _ = fmt.Fprintf(msg, "  the previous branch %q (%s) was left behind\n", res.OldBranch, commitCountText(res.StaleCommits))
+		_, _ = fmt.Fprintf(msg, "  recover its commits, or drop it with: wt prune --all\n")
 	} else {
-		_, _ = fmt.Fprintf(out, "  the previous branch %q was left behind; drop it with: wt prune --all\n", res.OldBranch)
+		_, _ = fmt.Fprintf(msg, "  the previous branch %q was left behind; drop it with: wt prune --all\n", res.OldBranch)
 	}
 }
 
 func printRebranchConflict(cmd *cobra.Command, res *worktree.RebranchResult) {
-	out := cmd.OutOrStdout()
-	_, _ = fmt.Fprintf(out, "Rebranched %q onto %q as %q, but restoring changes hit a conflict.\n",
+	msg := cmd.ErrOrStderr()
+	_, _ = fmt.Fprintf(msg, "Rebranched %q onto %q as %q, but restoring changes hit a conflict.\n",
 		res.WorktreeName, res.Baseline, res.NewBranch)
-	_, _ = fmt.Fprintf(out, "  resolve the conflict in %s, then commit or stash\n", res.WorktreePath)
-	_, _ = fmt.Fprintf(out, "  your previous branch %q is intact if you need to recover\n", res.OldBranch)
+	_, _ = fmt.Fprintf(msg, "  resolve the conflict in %s, then commit or stash\n", res.WorktreePath)
+	_, _ = fmt.Fprintf(msg, "  your previous branch %q is intact if you need to recover\n", res.OldBranch)
 }
 
 func commitCountText(n int) string {

@@ -14,6 +14,8 @@ Or with Go:
 go install github.com/thurstonsand/wt@latest
 ```
 
+That installs only `wt`. The plugins below run `git wt`, so also link or copy it as `git-wt` in the same directory.
+
 Or from source with `mise`:
 
 ```bash
@@ -29,7 +31,9 @@ Every release archive also ships the binary as `git-wt`, so `git wt <command>` w
 
 ### Windows
 
-Windows is unsupported and untested. There, `wt` collides with Windows Terminal's `wt.exe`, so put `git-wt.exe` from the [release](https://github.com/thurstonsand/wt/releases) zip on your `PATH` and use `git wt` instead; the pi extension calls `git-wt` on Windows for the same reason. `wt cd` and auto-cd need [shell integration](#shell-integration), which only exists for bash and zsh.
+Windows Terminal owns `wt.exe`, so put only `git-wt.exe` from the [release](https://github.com/thurstonsand/wt/releases) zip on your `PATH`. With [shell integration](#shell-integration), you type `wt` in PowerShell and Git Bash as you would anywhere else; run `wt.exe` there to open Windows Terminal.
+
+Windows can't delete or rename a directory while a program works in it. If you run `git wt rm` or `git wt merge` from inside a worktree, or `wt` from inside one in Git Bash, an empty directory stays behind. The next `wt fork` or `wt checkout` of that name reuses it, and `wt prune` deletes it. `wt rebranch --move` can't rename that directory, so run it from PowerShell or from outside the worktree.
 
 ## Shell integration
 
@@ -39,11 +43,29 @@ Add one line to your rc file:
 # Bash
 eval "$(wt shell bash)"
 
+# Git Bash on Windows
+eval "$(git wt shell bash)"
+
 # Zsh
 eval "$(wt shell zsh)"
 ```
 
+```powershell
+# PowerShell, in $PROFILE
+git wt shell powershell | Out-String | Invoke-Expression
+```
+
 This gives you `wt cd` (change to a worktree directory), auto-cd after `wt fork`, `wt checkout`, `wt merge`, and `wt rm`, and tab completion.
+
+### From scripts and agents
+
+Run `git wt`, which is the same program on every system and never Windows Terminal. `fork`, `checkout`, `merge`, `rm` and `rebranch` print the directory to work in next, alone on stdout, and their messages on stderr:
+
+```bash
+cd "$(git wt fork my-feature)"
+```
+
+They print nothing when you should stay where you are. A merge conflict exits with an error and still prints the directory to resolve it in.
 
 ## Workflows
 
@@ -353,6 +375,7 @@ wt config edit                       # open in $EDITOR
 ```bash
 wt shell bash    # output bash integration script
 wt shell zsh     # output zsh integration script
+wt shell powershell  # output PowerShell integration script
 ```
 
 Eval the output in your rc file. See [shell integration](#shell-integration).

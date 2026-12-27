@@ -66,7 +66,7 @@ Argument completion delegates to cobra's hidden `wt __complete` protocol, so bra
 On every migration, in order:
 
 1. `waitForIdle()` — never touch the file mid-stream.
-2. Run the `wt` operation and read its fd-3 cd directive, the same machine channel used by shell integration, to obtain the authoritative destination path.
+2. Run the `wt` operation and read the destination it prints on stdout, as shell integration does, to obtain the authoritative path.
 3. Read the session file, rewrite the header `cwd` to the destination, write it into the destination's session store **under the same filename** — timestamp and session id survive; this is relocation, not lineage.
 4. `ctx.switchSession(newPath, { withSession })` — in-process runtime swap.
 5. Inside `withSession`: delete the old file, then inject a custom message: _"Session migrated to `<new>`; paths under `<old>` now resolve under `<new>`."_ Its renderer shows the human only a concise switch result. On landing commands the notice also states that the old worktree directory has been deleted. Destructive steps (`wt rm`) also run here, after the swap.
@@ -75,9 +75,9 @@ For `rm`/`merge`, migration home happens **before** worktree removal, and only w
 
 ### `wt rebranch --move` (new CLI capability)
 
-`wt rebranch` keeps its directory today _because_ agent sessions had to stay next to the code. `--move` lifts that constraint: after re-seating the branch, the worktree directory is renamed to the new branch's sanitized name via `git worktree move` (wrap git, don't reimplement). Default behavior is unchanged — shell users opt in; a surprise cwd rename under an interactive shell would be hostile. The existing post-rebranch cd directive (`shell.PrintWithCD`) reports the renamed path, so shell integration follows automatically.
+`wt rebranch` keeps its directory today _because_ agent sessions had to stay next to the code. `--move` lifts that constraint: after re-seating the branch, the worktree directory is renamed to the new branch's sanitized name via `git worktree move` (wrap git, don't reimplement). Default behavior is unchanged — shell users opt in; a surprise cwd rename under an interactive shell would be hostile. The destination that rebranch prints on stdout is the renamed path, so shell integration follows automatically.
 
-The rename happens **before** the rebase, so a conflict state is resolved at the final path — the cd directive and the pi session migration are correct immediately, once, regardless of outcome. A later abort does not un-rename, consistent with rebranch's existing stance that the spent branch is left for `wt prune`.
+The rename happens **before** the rebase, so a conflict state is resolved at the final path — the printed destination and the pi session migration are correct immediately, once, regardless of outcome. A later abort does not un-rename, consistent with rebranch's existing stance that the spent branch is left for `wt prune`.
 
 ### Package layout
 
@@ -103,7 +103,7 @@ Because appends are path-based, deleting or moving the old file _before_ the run
 
 ### 3. Wrap wt, don't reimplement (tenet, extended)
 
-The extension's git surface is exactly a no-shell `spawn("wt", ...)`, with fd 3 piped so it can consume the same cd directive as shell integration. Preflight — dirty targets, branch collisions, missing repos — is `wt`'s job; the extension surfaces the binary's stderr verbatim and aborts the migration if the exit code is non-zero. Two hidden integration flags preserve that authority while allowing the required ordering: `rm --validate-only` runs removal guards before migration, and `merge --defer-removal` lands changes without deleting the source until after the session swap. The only pi-side guards are: a persisted session must exist (`--no-session` runs have nothing to migrate), the agent must be idle, and the `wt` binary must be on PATH.
+The extension's git surface is exactly a no-shell `spawn("git", ["wt", ...])`, reading the same destination on stdout as shell integration. Preflight — dirty targets, branch collisions, missing repos — is `wt`'s job; the extension surfaces the binary's stderr verbatim and aborts the migration if the exit code is non-zero. Two hidden integration flags preserve that authority while allowing the required ordering: `rm --validate-only` runs removal guards before migration, and `merge --defer-removal` lands changes without deleting the source until after the session swap. The only pi-side guards are: a persisted session must exist (`--no-session` runs have nothing to migrate), the agent must be idle, and the `wt` binary must be on PATH.
 
 ### 4. `rm -f` means `-f`
 
@@ -158,14 +158,14 @@ Cleanest long-term home for the MV primitive, but the extension works today on s
 
 ## Integration Points
 
-- **`wt` CLI:** invoked as a subprocess; `fork`, `checkout`, `merge`, `rm`, `rebranch --move`, `__complete`. Destination paths come from the existing fd-3 cd directive. Go-side support includes the user-facing `--move` flag on rebranch, idempotent checkout, and hidden `rm --validate-only` and `merge --defer-removal` integration seams used to keep validation before migration and deletion after the swap. In deferred mode, `merge` reports its source worktree path on stdout and its landing path on fd 3; validation does the same for `rm`.
+- **`wt` CLI:** invoked as a subprocess; `fork`, `checkout`, `merge`, `rm`, `rebranch --move`, `__complete`. Destination paths come from stdout. Go-side support includes the user-facing `--move` flag on rebranch, idempotent checkout, and hidden `rm --validate-only` and `merge --defer-removal` integration seams used to keep validation before migration and deletion after the swap. In deferred mode, `merge` prints its source worktree path and then its landing path on stdout; validation does the same for `rm`.
 - **pi extension API (v0.80.x):** `registerCommand` with `getArgumentCompletions`, `ExtensionCommandContext.switchSession` + `withSession`, `waitForIdle`, `sendMessage`; `SessionManager` exported from the pi package for store-path derivation and entry parsing.
 - **`pi-sessions` index:** no changes required; its id-keyed upsert absorbs migrations on the next hook sync.
 - **`plugins/` precedent:** sits beside `plugins/wt` (Claude Code). The skill and hooks there are unaffected.
 
 ## Implementation Plan
 
-1. **`wt rebranch --move` (Go):** rename via `git worktree move` before the rebase, updated `PrintWithCD`, completion, tests. Independently landable; useful from the shell without pi.
+1. **`wt rebranch --move` (Go):** rename via `git worktree move` before the rebase, updated destination, completion, tests. Independently landable; useful from the shell without pi.
 2. **Package scaffold:** `plugins/pi/` with `package.json` (`pi` key), TypeScript extension entry, lint/typecheck wiring consistent with repo tooling.
 3. **Command core:** `/wt` command, arg splitting, subprocess execution, stderr surfacing, unsupported-subcommand errors, `__complete`-backed completions.
 4. **Migration primitive:** store-path derivation, header rewrite, copy → `switchSession` → delete, migration notice. Covered by tests against fixture session files.

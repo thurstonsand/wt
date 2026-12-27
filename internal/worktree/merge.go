@@ -3,6 +3,7 @@ package worktree
 import (
 	"errors"
 	"fmt"
+	"os"
 
 	"github.com/thurstonsand/wt/internal/config"
 	"github.com/thurstonsand/wt/internal/git"
@@ -131,7 +132,7 @@ func (m *Manager) Merge(opts MergeOptions) (*MergeResult, error) {
 		}
 		branchFiles, err := targetGit.DiffBranchFiles(targetBranch, wt.Branch)
 		if err != nil {
-			fmt.Printf("warning: failed to count diff files: %v\n", err)
+			_, _ = fmt.Fprintf(os.Stderr, "warning: failed to count diff files: %v\n", err)
 		} else {
 			result.FileCount = state.countWith(branchFiles)
 		}
@@ -181,17 +182,17 @@ func (m *Manager) Merge(opts MergeOptions) (*MergeResult, error) {
 		return result, nil
 	}
 
-	if err := targetGit.WorktreeRemove(wt.WorktreePath, true); err != nil {
+	if err := removeWorktree(targetGit, wt.WorktreePath, true); err != nil {
 		return nil, fmt.Errorf("failed to remove worktree after merge: %w", err)
 	}
 
 	if err := removeDirAndCleanup(m.globalStore, wt.WorktreePath); err != nil {
-		fmt.Printf("warning: failed to remove worktree directory: %v\n", err)
+		_, _ = fmt.Fprintf(os.Stderr, "warning: failed to remove worktree directory: %v\n", err)
 	}
 
 	if !isProtectedBranch(wt.Branch) {
 		if err := targetGit.DeleteBranch(wt.Branch, true); err != nil {
-			fmt.Printf("warning: failed to delete branch %q: %v\n", wt.Branch, err)
+			_, _ = fmt.Fprintf(os.Stderr, "warning: failed to delete branch %q: %v\n", wt.Branch, err)
 		}
 	}
 

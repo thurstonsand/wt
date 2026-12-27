@@ -2,47 +2,63 @@
 package shell
 
 import (
-	"syscall"
+	"os"
+	"path/filepath"
+	"strings"
 )
 
-// cdFD is the file descriptor the shell wrapper opens as a private channel for
-// the cd target. Keeping it off stdout leaves stdout/stderr attached to the
-// terminal, so commands can stream output and run interactive pickers.
-const cdFD = 3
-
-// PrintWithCD writes dir to the wrapper's cd channel (fd 3). When wt runs
-// without the wrapper that fd is closed and the write is silently dropped.
-func PrintWithCD(dir string) {
-	_, _ = syscall.Write(cdFD, []byte(dir))
-}
-
-func wrapperScript() string {
-	return `
+// A command that changes where you should be prints that directory alone on
+// stdout. Each wrapper captures it and moves the shell; anything else it
+// captured, such as --help, is printed. Other commands keep the terminal's
+// stdout, which `wt prune` needs for its picker.
+const posixWrapper = `
 wt() {
+  local out code
   case "$1" in
-    cd)
-      local dir
-      if dir="$(command wt path "${@:2}")"; then
-        cd "$dir"
-      else
-        return 1
-      fi
-      ;;
-    __complete)
-      command wt "$@"
-      ;;
+    cd) out="$(command SELF path "${@:2}")" ;;
+    fork | checkout | co | merge | rm | rebranch) out="$(command SELF "$@")" ;;
     *)
-      local dir exit_code
-      { dir="$(command wt "$@" 3>&1 1>&4 2>&4)"; exit_code=$?; } 4>&1
-      if [[ -n "$dir" && -d "$dir" ]]; then
-        cd "$dir"
-      fi
-      return $exit_code
+      command SELF "$@"
+      return
       ;;
   esac
+  code=$?
+  if [[ -d "$out" ]]; then
+    cd "$out" || return
+  elif [[ -n "$out" ]]; then
+    printf '%s\n' "$out"
+  fi
+  return $code
 }
 
 `
+
+// The function shadows a program called wt, so it calls git-wt.
+const powerShellWrapper = `
+function wt {
+  if ($args[0] -ceq 'cd') {
+    $rest = @($args | Select-Object -Skip 1)
+    $out = git-wt path @rest
+  } elseif ($args[0] -cin 'fork', 'checkout', 'co', 'merge', 'rm', 'rebranch') {
+    $out = git-wt @args
+  } else {
+    git-wt @args
+    return
+  }
+  if ($out -is [string] -and (Test-Path -LiteralPath $out -PathType Container)) {
+    Set-Location -LiteralPath $out
+  } else {
+    $out
+  }
+}
+
+`
+
+// callSelf makes a POSIX wrapper run this program by the name it was started with.
+// Windows Terminal owns wt.exe, so there that name is git-wt.
+func callSelf(script string) string {
+	self := strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe")
+	return strings.ReplaceAll(script, "SELF", self)
 }
 
 // zshCompletionMatcher adds substring matching as a fallback for wt
@@ -59,10 +75,15 @@ const zshCompletionMatcher = "zstyle ':completion:*:*:wt:*' tag-order '*' '*:-wt
 
 // ZshWrapper returns the zsh wrapper function for wt cd support.
 func ZshWrapper() string {
-	return "# wt shell integration for zsh\n# Add to ~/.zshrc: eval \"$(wt shell zsh)\"\n" + zshCompletionMatcher + wrapperScript()
+	return "# wt shell integration for zsh\n# Add to ~/.zshrc: eval \"$(wt shell zsh)\"\n" + zshCompletionMatcher + callSelf(posixWrapper)
 }
 
 // BashWrapper returns the bash wrapper function for wt cd support.
 func BashWrapper() string {
-	return "# wt shell integration for bash\n# Add to ~/.bashrc: eval \"$(wt shell bash)\"\n" + wrapperScript()
+	return "# wt shell integration for bash\n# Add to ~/.bashrc: eval \"$(wt shell bash)\"\n" + callSelf(posixWrapper)
+}
+
+// PowerShellWrapper returns the PowerShell wrapper function for wt cd support.
+func PowerShellWrapper() string {
+	return "# wt shell integration for PowerShell\n# Add to $PROFILE: git wt shell powershell | Out-String | Invoke-Expression\n" + powerShellWrapper
 }

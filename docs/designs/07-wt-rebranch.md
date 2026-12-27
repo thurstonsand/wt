@@ -151,7 +151,7 @@ Rejected: would destroy committed stray work with no recovery, and cannot be mad
 - [x] Phase 3: CLI command
   - Goal: `wt rebranch <new-branch> [-w <worktree>] [--onto <branch>]` wired to the manager, with help text and completion.
   - Files: `internal/cmd/rebranch.go` (+ test), `internal/cmd/root.go` (register).
-  - Work: Cobra command, arg validation, `-w`/`--for-worktree` flag with worktree-name completion, `--onto` baseline override, success/refusal output including where the spent branch lives and how to prune it. Emit a `cd` hint to the (unchanged) path via `shell.PrintWithCD`.
+  - Work: Cobra command, arg validation, `-w`/`--for-worktree` flag with worktree-name completion, `--onto` baseline override, success/refusal output including where the spent branch lives and how to prune it. Print the (unchanged) path as the destination on stdout.
   - Validation: `go test ./internal/cmd/...`; manual `just run rebranch ...` against a scratch repo.
 
 - [x] Phase 4: List STATE column

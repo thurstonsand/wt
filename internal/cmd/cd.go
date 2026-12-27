@@ -26,7 +26,10 @@ To enable, add to your shell's rc file:
   # Zsh (~/.zshrc)
   eval "$(wt shell zsh)"
 
-Then restart your shell or run: source ~/.zshrc`,
+  # PowerShell ($PROFILE)
+  git wt shell powershell | Out-String | Invoke-Expression
+
+Then restart your shell.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			_, _ = fmt.Fprintln(cmd.OutOrStderr(), `Shell integration required for 'wt cd'.
@@ -35,6 +38,7 @@ Add to your shell config:
 
   eval "$(wt shell zsh)"   # for zsh
   eval "$(wt shell bash)"  # for bash
+  git wt shell powershell | Out-String | Invoke-Expression  # for PowerShell
 
 Then restart your shell.`)
 			return ErrShellIntegrationRequired

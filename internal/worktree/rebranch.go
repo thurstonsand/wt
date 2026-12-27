@@ -112,7 +112,7 @@ func (m *Manager) Rebranch(opts RebranchOptions) (*RebranchResult, error) {
 	}
 
 	if movePath != wt.WorktreePath {
-		if err = m.git.WorktreeMove(wt.WorktreePath, movePath); err != nil {
+		if err = m.moveWorktree(wt.WorktreePath, movePath); err != nil {
 			if hasStash {
 				_ = wtGit.StashPop()
 			}
@@ -130,6 +130,16 @@ func (m *Manager) Rebranch(opts RebranchOptions) (*RebranchResult, error) {
 	}
 
 	return m.restoreDirtyState(wtGit, result)
+}
+
+// moveWorktree runs git from the main worktree, because Windows cannot rename a
+// directory a process works in.
+func (m *Manager) moveWorktree(path, newPath string) error {
+	mainWt, err := m.git.MainWorktree()
+	if err != nil {
+		return err
+	}
+	return git.New(mainWt.Path).WorktreeMove(path, newPath)
 }
 
 // restoreDirtyState pops the rebranch stash onto the new branch, preferring to

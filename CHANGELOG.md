@@ -2,9 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- `wt` works on Windows. Add `git wt shell powershell | Out-String | Invoke-Expression` to your PowerShell `$PROFILE`, or use the bash integration in Git Bash
+- Commands that take a worktree name also accept its path
+
 ### Changed
 
+- **Breaking:** `fork`, `checkout`, `merge`, `rm` and `rebranch` print only the directory to work in next on stdout, and their messages on stderr, so `cd "$(git wt fork my-feature)"` works in any shell. File descriptor 3 is gone. Restart open shells after updating
+- **Breaking:** The Pi, Pi Roam and Claude Code plugins run `git wt`. Update them together with `wt`. After `go install`, also link or copy `wt` as `git-wt`
 - `@thurstonsand/pi-wt` now appears in npm searches for `pi-roam-plugin`
+
+### Fixed
+
+- On Windows, `wt merge` and `wt rm` work from inside the worktree they delete, and `/wt rebranch` in Pi can rename the one it runs in
 
 ## [1.19.0] - 2026-12-22
 

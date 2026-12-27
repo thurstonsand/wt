@@ -5,7 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/thurstonsand/wt/internal/shell"
 	"github.com/thurstonsand/wt/internal/worktree"
 )
 
@@ -66,9 +65,8 @@ Include files (patterns in .worktreeinclude, e.g. .env*) are always copied regar
 				mgr.RunPostCreateHooks(cfg, wt.WorktreePath, cmd.ErrOrStderr())
 			}
 
-			out := cmd.OutOrStdout()
-			_, _ = fmt.Fprintf(out, "Forked to worktree %q\n", wt.Name)
-			shell.PrintWithCD(wt.WorktreePath)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Forked to worktree %q\n", wt.Name)
+			printDestination(cmd, wt.WorktreePath)
 			return nil
 		},
 	}

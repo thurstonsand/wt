@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve, sep } from "node:path";
 import { type TestContext, test } from "node:test";
 import type { Request } from "../contract.ts";
 import { runWt } from "../worktree.ts";
@@ -13,9 +13,9 @@ function repository(t: TestContext) {
   const env = {
     ...process.env,
     WT_HOME: join(root, "wt"),
-    PATH: `${resolve(import.meta.dirname, "../../../../bin")}:${process.env.PATH}`,
+    PATH: `${resolve(import.meta.dirname, "../../../../bin")}${delimiter}${process.env.PATH}`,
   };
-  const repo = join(root, "orchard");
+  const repo = join(root, "orchard").replaceAll(sep, "/");
   function git(...args: string[]) {
     return execFileSync("git", args, { cwd: repo, env, encoding: "utf8" }).trim();
   }

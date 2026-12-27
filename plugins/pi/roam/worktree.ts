@@ -45,14 +45,7 @@ export async function inspect(folder: string, exec: Exec): Promise<State> {
 }
 
 function runner(exec: Exec) {
-  // pi-env carries two streams. Append fd 3 to stdout after a NUL, impossible in a path.
-  return async (args: string[], cwd: string) => {
-    const script = `exec 4>&1; dest=$(wt "$@" 3>&1 1>&4) || exit $?; printf '\\0%s' "$dest"`;
-    const { stdout, stderr } = await exec(["sh", "-c", script, "wt", ...args], cwd);
-    const split = stdout.lastIndexOf("\0");
-    if (split < 0) throw new Error("Missing wt output separator");
-    return { stdout: stdout.slice(0, split), stderr, cd: stdout.slice(split + 1) };
-  };
+  return (args: string[], cwd: string) => exec(["git", "wt", ...args], cwd);
 }
 
 export function openTree(
@@ -80,7 +73,8 @@ export async function runWt(
   const { action, branch } = request;
   if (request.expected !== undefined && request.expected !== folder)
     throw new Error("Session moved. Reopen Worktrees.");
-  if (action === "list") return { folder, output: (await exec(["wt", "list"], folder)).stdout };
+  if (action === "list")
+    return { folder, output: (await exec(["git", "wt", "list"], folder)).stdout };
   if (action === "inspect") return { folder, output: "", state: await inspect(folder, exec) };
   if (request.expectedBranch !== undefined) {
     const state = await inspect(folder, exec);
@@ -92,9 +86,7 @@ export async function runWt(
     if (request.move !== false) await move(destination);
     return {
       folder: request.move === false ? folder : destination,
-      output: [result.stdout, result.stderr, request.move === false ? destination : ""]
-        .join("\n")
-        .trim(),
+      output: [result.stderr, request.move === false ? destination : ""].join("\n").trim(),
     };
   }
   const command = action === "remove" ? "rm" : action;
@@ -106,11 +98,9 @@ export async function runWt(
     if (!branch) throw new Error("Enter a branch name");
     args.push("--", branch);
   }
-  await checkWorktrees(command, await otherFolders(), async (argv) =>
-    (await exec(argv, folder)).stdout.replace(/\n$/, ""),
-  );
+  await checkWorktrees(command, await otherFolders(), (argv) => exec(argv, folder));
   if (command === "rebranch")
-    return { folder, output: (await wt([command, ...args], folder)).stdout };
+    return { folder, output: (await wt([command, ...args], folder)).stderr };
   const removal = await prepareRemoval(wt, folder, command, args);
   const destination = removal.destination();
   await move(destination);
@@ -120,7 +110,6 @@ export async function runWt(
     output: [
       action === "merge" ? `Merged into ${destination}` : "",
       removal.result.stderr,
-      result.stdout,
       result.stderr,
     ]
       .join("\n")

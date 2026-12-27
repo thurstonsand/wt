@@ -9,6 +9,8 @@ argument-hint: [fork|checkout|merge|list|prune]
 
 Use `wt` to manage isolated workspaces for parallel feature development.
 
+Run it as `git wt`, which is the same on every system. A bare `wt` on Windows opens Windows Terminal. `fork`, `checkout`, `merge`, `rm` and `rebranch` print the directory to work in next, alone on stdout, and everything else on stderr. They don't move your shell, so `cd` there yourself. They print nothing when you should stay where you are.
+
 ## When to Use
 
 - **Starting new feature work** that should be isolated from current changes
@@ -24,21 +26,21 @@ When you need to isolate current work or start a new feature:
 
 ```bash
 # Fork with current dirty state (staged/unstaged/untracked preserved)
-wt fork <name>
+git wt fork <name>
 
 # Fork clean from HEAD
-wt fork --clean <name>
+git wt fork --clean <name>
 
 # Fork from different branch (always clean)
-wt fork -b <branch> <name>
+git wt fork -b <branch> <name>
 
 # Copy an extra include pattern this run (repeatable)
-wt fork --with <pattern> <name>
+git wt fork --with <pattern> <name>
 ```
 
-After forking, your shell automatically changes to the new worktree (requires shell integration).
+To fork and move there in one step, run `cd "$(git wt fork <name>)"`.
 
-`fork` only creates new branches. If there's a preexisting local or remote branch, it errors and tells you to use `wt checkout <name>` instead.
+`fork` only creates new branches. If there's a preexisting local or remote branch, it errors and tells you to use `git wt checkout <name>` instead.
 
 ### 2. Check Out an Existing Branch
 
@@ -46,40 +48,38 @@ When a branch already exists and you want to work on it in a managed worktree:
 
 ```bash
 # Check out existing branch into a worktree
-wt checkout <branch>
+git wt checkout <branch>
 
 # Alias
-wt co <branch>
+git wt co <branch>
 
 # Set parent for merge/rebase tracking
-wt checkout -p <parent> <branch>
+git wt checkout -p <parent> <branch>
 
 # Copy an extra include pattern this run (repeatable)
-wt checkout --with <pattern> <branch>
+git wt checkout --with <pattern> <branch>
 ```
-
-After checkout, your shell automatically changes to the worktree (requires shell integration).
 
 ### 3. Navigate Between Worktrees
 
 ```bash
 # List all worktrees (shows root worktree, branch, parent, state, active marker)
-wt list
+git wt list
 
 # List worktrees across all repos
-wt list --all
+git wt list --all
 
 # Get path to worktree (for cd or scripts)
-wt path <name>
+git wt path <name>
 
 # Get path to main repository
-wt path
+git wt path
 
 # Change directory to worktree
-wt cd <name>
+cd "$(git wt path <name>)"
 
 # Change directory to main repository
-wt cd
+cd "$(git wt path)"
 ```
 
 ### 4. Merge Work Back
@@ -88,21 +88,21 @@ When feature work is complete:
 
 ```bash
 # Rebase and fast-forward - preserves commit history (default)
-wt merge <name>
+git wt merge <name>
 
 # Squash all commits into one
-wt merge --squash <name>
+git wt merge --squash <name>
 
 # Apply without committing, preserving staged/unstaged/untracked state
-wt merge --staged <name>
+git wt merge --staged <name>
 
 # Merge external worktree (not created by wt fork) to specified branch
-wt merge --base <parent-branch> <name>
+git wt merge --base <parent-branch> <name>
 ```
 
 Squash and rebase refuse dirty source worktrees. Use `-f` to discard that state. Dirty target state is stashed and restored automatically. **Protected branches** (main/master) default to `--staged` mode; `-f` also permits an alternate mode.
 
-On success, worktree and branch are automatically deleted. Shell auto-cd's to the parent directory.
+On success, worktree and branch are automatically deleted. If you were inside it, `cd` to the printed directory before you run anything else.
 
 ### 5. Update Worktree with Parent Changes
 
@@ -110,33 +110,33 @@ When parent branch has new commits you want to incorporate:
 
 ```bash
 # Rebase worktree onto updated parent
-wt rebase <name>
+git wt rebase <name>
 
 # Rebase current worktree (when inside one)
-wt rebase
+git wt rebase
 
 # Move worktree to different parent branch
-wt rebase --onto <new-parent> <name>
+git wt rebase --onto <new-parent> <name>
 ```
 
 Uncommitted changes are auto-stashed and restored.
 
 ### 6. Continue After a Landed PR (Rebranch)
 
-When a worktree's branch was pushed, merged via PR/MR, and deleted on the remote — but you still have uncommitted work to continue — the worktree is **landed**. `wt list` shows `landed` in its STATE column.
+When a worktree's branch was pushed, merged via PR/MR, and deleted on the remote — but you still have uncommitted work to continue — the worktree is **landed**. `git wt list` shows `landed` in its STATE column.
 
 ```bash
 # Re-seat the current worktree onto fresh origin/<default> under a new branch
-wt rebranch <new-branch>
+git wt rebranch <new-branch>
 
 # Target another worktree by name
-wt rebranch <new-branch> -w <worktree>
+git wt rebranch <new-branch> -w <worktree>
 
 # Rebranch onto a different baseline
-wt rebranch <new-branch> --onto <branch>
+git wt rebranch <new-branch> --onto <branch>
 ```
 
-The directory name is preserved (so the pre-existing agent session keeps working from the same path); only the branch changes. Uncommitted changes (staged, unstaged, untracked) are carried forward. The spent branch is left behind — drop it later with `wt prune --all`. Committed work is never destroyed.
+The directory name is preserved (so the pre-existing agent session keeps working from the same path); only the branch changes. Uncommitted changes (staged, unstaged, untracked) are carried forward. The spent branch is left behind — drop it later with `git wt prune --all`. Committed work is never destroyed.
 
 If restoring changes conflicts, the worktree is preserved on the new branch with conflict markers for manual resolution; the old branch stays intact.
 
@@ -144,13 +144,13 @@ If restoring changes conflicts, the worktree is preserved on the new branch with
 
 ```bash
 # Remove worktree and delete branch
-wt rm <name>
+git wt rm <name>
 
 # Force remove dirty worktree (also force-deletes unmerged branch)
-wt rm -f <name>
+git wt rm -f <name>
 
 # Remove worktree but keep the branch
-wt rm --preserve-branch <name>
+git wt rm --preserve-branch <name>
 ```
 
 ### 8. Prune Stale Worktrees
@@ -159,17 +159,17 @@ When a source repo is deleted, its worktree directories under `~/.wt/worktrees/`
 
 ```bash
 # Scan and pick items to remove (stale dirs pre-selected)
-wt prune
+git wt prune
 
 # Pre-select wt-managed branches across all tracked repos too
-wt prune --all
+git wt prune --all
 
 # Report only (no deletion)
-wt prune --dry-run
+git wt prune --dry-run
 
 # Remove without prompting (--all to also delete branches)
-wt prune --force
-wt prune --all --force
+git wt prune --force
+git wt prune --all --force
 ```
 
 ## Configuration
@@ -177,31 +177,34 @@ wt prune --all --force
 View/modify settings:
 
 ```bash
-wt config --help  # Show options
+git wt config --help  # Show options
 ```
 
 **Include files**: gitignored files needed in every worktree (e.g. `.env`) are copied via `.gitignore`-style patterns in `.worktreeinclude` (repo root) and `~/.wt/worktreeinclude` (user). Copied on every fork/checkout, even with `--clean`.
 
 ## Decision Guide
 
-| Situation                            | Command                                        |
-| ------------------------------------ | ---------------------------------------------- |
-| Start isolated feature work          | `wt fork feature-name`                         |
-| Work on existing branch              | `wt checkout branch-name`                      |
-| Urgent fix, preserve current changes | `wt fork urgent-fix` then work in new worktree |
-| See all active worktrees             | `wt list` (or `wt list -a` for all repos)      |
-| Incorporate upstream changes         | `wt rebase feature-name`                       |
-| Feature complete, merge back         | `wt merge feature-name`                        |
-| PR landed, continue with new work    | `wt rebranch next-feature`                     |
-| Abandoned work, clean up             | `wt rm -f old-feature`                         |
-| Orphaned worktrees after repo delete | `wt prune`                                     |
-| Orphaned branches from old worktrees | `wt prune --all`                               |
+| Situation                            | Command                                            |
+| ------------------------------------ | -------------------------------------------------- |
+| Start isolated feature work          | `git wt fork feature-name`                         |
+| Work on existing branch              | `git wt checkout branch-name`                      |
+| Urgent fix, preserve current changes | `git wt fork urgent-fix` then work in new worktree |
+| See all active worktrees             | `git wt list` (or `git wt list -a` for all repos)  |
+| Incorporate upstream changes         | `git wt rebase feature-name`                       |
+| Feature complete, merge back         | `git wt merge feature-name`                        |
+| PR landed, continue with new work    | `git wt rebranch next-feature`                     |
+| Abandoned work, clean up             | `git wt rm -f old-feature`                         |
+| Orphaned worktrees after repo delete | `git wt prune`                                     |
+| Orphaned branches from old worktrees | `git wt prune --all`                               |
 
 ## Shell Integration Setup
 
-For `wt cd`, auto-cd on `wt fork/checkout/merge/rm` to work, user needs shell integration:
+At their own prompt, the user can type `wt` on every system, and `wt cd`, `wt fork`, `wt checkout`, `wt merge` and `wt rm` move their shell. That needs shell integration:
 
 ```bash
-# Add to ~/.zshrc or ~/.bashrc
+# ~/.zshrc or ~/.bashrc
 eval "$(wt shell zsh)"  # or bash
+
+# PowerShell's $PROFILE
+git wt shell powershell | Out-String | Invoke-Expression
 ```

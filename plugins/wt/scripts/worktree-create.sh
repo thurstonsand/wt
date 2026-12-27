@@ -16,7 +16,7 @@ cd "$cwd"
 git fetch origin >&2 2>/dev/null || true
 
 # If the worktree already exists (e.g. --resume), just return its path.
-if path=$(command wt path "$name" 2>/dev/null); then
+if path=$(git wt path "$name" 2>/dev/null); then
   echo "$path"
   exit 0
 fi
@@ -24,8 +24,7 @@ fi
 # If the name matches an existing branch, check it out directly.
 if git show-ref --verify --quiet "refs/heads/$name" ||
    git show-ref --verify --quiet "refs/remotes/origin/$name"; then
-  command wt checkout "$name" >&2
-  command wt path "$name"
+  git wt checkout "$name"
   exit 0
 fi
 
@@ -41,5 +40,4 @@ else
   exit 1
 fi
 
-command wt fork --clean --base "origin/$default_branch" "$name" >&2
-command wt path "$name"
+git wt fork --clean --base "origin/$default_branch" "$name"

@@ -67,6 +67,7 @@ func (m *Manager) Fork(opts ForkOptions) (*Worktree, error) {
 
 	wtPath := m.WorktreePath(opts.Name)
 
+	clearLeftover(wtPath)
 	if err = m.git.WorktreeAdd(wtPath, opts.Name, true, base); err != nil {
 		return nil, fmt.Errorf("failed to create worktree: %w", err)
 	}

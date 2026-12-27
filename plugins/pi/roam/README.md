@@ -1,6 +1,6 @@
 # Worktrees
 
-Install `wt`, Git and a POSIX shell on each machine where you run sessions. With [Pi Roam](https://pi.dev/roam) running, install the plugin:
+Install `wt`, Git and a POSIX shell on each machine where you run sessions. `git wt --version` has to work there, and on Windows `sh` from Git for Windows has to be on the agent's `PATH`. With [Pi Roam](https://pi.dev/roam) running, install the plugin:
 
 ```sh
 pi-roam plugin install npm:@thurstonsand/pi-wt
@@ -28,7 +28,7 @@ npm --prefix plugins/pi ci --ignore-scripts
 pi-roam plugin install "$PWD/plugins/pi"
 ```
 
-`mise run check` type-checks the plugin and `mise run test` runs its Git integration tests against `bin/wt`.
+`mise run check` type-checks the plugin and `mise run test` runs its Git integration tests against `bin/git-wt`.
 
 ## Start in a worktree
 

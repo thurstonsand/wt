@@ -15,4 +15,4 @@ if [[ -z "$cwd" ]]; then
 fi
 
 cd "$cwd"
-command wt rm -f --preserve-branch "$name" >&2
+git wt rm -f --preserve-branch "$name" >&2

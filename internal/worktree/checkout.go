@@ -48,6 +48,7 @@ func (m *Manager) Checkout(opts CheckoutOptions) (*Worktree, bool, error) {
 
 	wtPath := m.WorktreePath(opts.Branch)
 
+	clearLeftover(wtPath)
 	if err := m.git.WorktreeAdd(wtPath, opts.Branch, false, ""); err != nil {
 		return nil, false, fmt.Errorf("failed to checkout branch: %w", err)
 	}

@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, sep } from "node:path";
+import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { checkWorktrees } from "./core.ts";
@@ -28,7 +28,7 @@ async function otherFolders() {
     const path = join(directory(), entry);
     try {
       process.kill(Number(entry), 0);
-      folders.push((await readFile(path, "utf8")).replaceAll(sep, "/"));
+      folders.push(await readFile(path, "utf8"));
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === "ESRCH") await rm(path, { force: true });
@@ -62,11 +62,8 @@ export async function checkOpenSessions(
   await checkWorktrees(
     command,
     folders,
-    async ([binary, ...argv]) => {
-      const result =
-        binary === "wt" ? await runWt(argv, cwd) : await promisify(execFile)("git", argv, { cwd });
-      return result.stdout.replace(/\r?\n$/, "").replaceAll(sep, "/");
-    },
+    async ([, ...argv]) =>
+      argv[0] === "wt" ? runWt(argv.slice(1), cwd) : promisify(execFile)("git", argv, { cwd }),
     name,
     values.base,
   );

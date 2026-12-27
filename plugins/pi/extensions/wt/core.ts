@@ -1,4 +1,4 @@
-type Result = { stdout: string; stderr: string; cd?: string };
+type Result = { stdout: string; stderr: string };
 type Run<T extends Result> = (args: string[], cwd: string) => Promise<T>;
 
 export function injectFlag(args: string[], flag: string): string[] {
@@ -11,29 +11,49 @@ export function injectFlag(args: string[], flag: string): string[] {
   return [...filtered, flag, ...positionals];
 }
 
+// Drop only the newline a command adds, since a path can end in a space.
+function withoutNewline({ stdout }: Result): string {
+  return stdout.replace(/\n$/, "");
+}
+
+// wt prints the directory to work in alone on stdout.
+export function destinationOf(command: string, result: Result): string {
+  const path = withoutNewline(result);
+  if (!path || path.includes("\n")) throw new Error(`wt ${command} did not report a destination`);
+  return path;
+}
+
+// Git, wt and Roam spell one Windows path differently, and a Roam server compares
+// another machine's paths, so go by the path and not by this platform.
+function comparable(path: string): string {
+  return /^[a-z]:[\\/]/i.test(path) ? path.replaceAll("\\", "/").toLowerCase() : path;
+}
+
 export async function checkWorktrees(
   command: "merge" | "rebranch" | "rm",
   folders: string[],
-  exec: (argv: string[]) => Promise<string>,
+  exec: (argv: string[]) => Promise<Result>,
   name?: string,
   base?: string,
 ) {
   if (!folders.length) return;
   function check(path: string) {
     if (!path) throw new Error("Worktree path unavailable");
-    if (folders.some((folder) => folder === path || folder.startsWith(`${path}/`)))
+    const tree = comparable(path);
+    if (folders.map(comparable).some((folder) => folder === tree || folder.startsWith(`${tree}/`)))
       throw new Error(`Another open session uses ${path}. Move or close it first.`);
   }
-  const source = await exec(
-    name ? ["wt", "path", "--", name] : ["git", "rev-parse", "--show-toplevel"],
+  const read = async (argv: string[]) => withoutNewline(await exec(argv));
+  const source = await read(
+    name ? ["git", "wt", "path", "--", name] : ["git", "rev-parse", "--show-toplevel"],
   );
   check(source);
   if (command !== "merge") return;
   if (!base) {
-    const current = await exec(["git", "-C", source, "branch", "--show-current"]);
-    base = await exec(["git", "config", "--get", `branch.${current}.wt-parent`]);
+    const current = await read(["git", "-C", source, "branch", "--show-current"]);
+    base = await read(["git", "config", "--get", `branch.${current}.wt-parent`]);
   }
-  check(await exec(["git", "for-each-ref", "--format=%(worktreepath)", `refs/heads/${base}`]));
+  check(await read(["git", "for-each-ref", "--format=%(worktreepath)", `refs/heads/${base}`]));
 }
 
 export async function outbound<T extends Result>(
@@ -43,8 +63,7 @@ export async function outbound<T extends Result>(
   args: string[],
 ) {
   const result = await run([command, ...args], cwd);
-  if (!result.cd) throw new Error(`wt ${command} did not report a destination`);
-  return { result, destination: result.cd };
+  return { result, destination: destinationOf(command, result) };
 }
 
 export async function prepareRemoval<T extends Result>(
@@ -55,12 +74,12 @@ export async function prepareRemoval<T extends Result>(
 ) {
   const flag = command === "merge" ? "--defer-removal" : "--validate-only";
   const result = await run([command, ...injectFlag(args, flag)], cwd);
-  const sourcePath = result.stdout.replace(/\r?\n$/, "");
+  const [sourcePath, destination] = withoutNewline(result).split("\n");
   if (!sourcePath) throw new Error(`wt ${command} did not report the source worktree`);
   // A staged merge copies dirty state to the parent but leaves it in the source too.
   const cleanup =
     command === "rm"
-      ? args
+      ? args.filter((argument) => argument.startsWith("-") && argument !== "--")
       : args.includes("--rebase") || args.includes("--squash")
         ? []
         : ["--force"];
@@ -68,9 +87,10 @@ export async function prepareRemoval<T extends Result>(
     result,
     sourcePath,
     destination() {
-      if (!result.cd) throw new Error("wt did not report a landing worktree");
-      return result.cd;
+      if (!destination) throw new Error("wt did not report a landing worktree");
+      return destination;
     },
-    finish: () => run(["rm", ...cleanup], sourcePath),
+    // Windows cannot delete a directory that a process works in.
+    finish: () => run(["rm", ...cleanup, "--", sourcePath], destination ?? cwd),
   };
 }

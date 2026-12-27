@@ -52,6 +52,7 @@ func (m *Manager) ListAll() (*ListResult, error) {
 // 1. Folder name exact match (filepath.Base(path) == name)
 // 2. Branch name exact match
 // 3. Unsanitized name match (name with "--" converted to "/")
+// 4. Path exact match, as git lists it
 func (m *Manager) Get(name string) (*Worktree, error) {
 	linkedWorktrees, err := m.git.LinkedWorktrees()
 	if err != nil {
@@ -63,7 +64,7 @@ func (m *Manager) Get(name string) (*Worktree, error) {
 	for _, gw := range linkedWorktrees {
 		folderName := filepath.Base(gw.Path)
 
-		if folderName == name || gw.Branch == name || gw.Branch == unsanitized {
+		if folderName == name || gw.Branch == name || gw.Branch == unsanitized || gw.Path == name {
 			meta, err := m.git.GetBranchMeta(gw.Branch)
 			if err != nil {
 				return nil, fmt.Errorf("failed to get branch metadata: %w", err)

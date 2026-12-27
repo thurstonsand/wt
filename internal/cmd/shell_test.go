@@ -22,7 +22,6 @@ func TestShellCmd_Zsh(t *testing.T) {
 	required := []string{
 		"wt()",
 		"cd",
-		"command wt",
 		"compdef",
 		"_wt",
 	}
@@ -49,7 +48,6 @@ func TestShellCmd_Bash(t *testing.T) {
 	required := []string{
 		"wt()",
 		"cd",
-		"command wt",
 		"_wt",
 		"complete",
 	}

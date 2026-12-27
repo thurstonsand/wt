@@ -260,3 +260,32 @@ func TestRemoveForceDeletesUnmergedBranch(t *testing.T) {
 		t.Error("expected unmerged branch to be force-deleted")
 	}
 }
+
+func TestRemoveRefusesLockedWorktree(t *testing.T) {
+	r := testutil.InitGitRepo(t)
+	g := git.New(r.Dir)
+	mgr, err := NewManager(r.Dir, WithGit(g), WithGlobalStore(config.NewGlobalStore(t.TempDir())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wt, err := mgr.Fork(ForkOptions{Name: "locked"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Run("worktree", "lock", wt.WorktreePath)
+
+	// An unmounted drive leaves its mount point behind as an empty directory.
+	if err := os.RemoveAll(wt.WorktreePath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(wt.WorktreePath, 0o750); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := mgr.Remove(RemoveOptions{Name: "locked", Force: true}); err == nil {
+		t.Error("removing a locked worktree succeeded")
+	}
+	if exists, _ := g.LocalBranchExists("locked"); !exists {
+		t.Error("refused removal deleted the branch")
+	}
+}

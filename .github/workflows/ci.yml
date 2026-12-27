@@ -37,3 +37,23 @@ jobs:
       - name: Check npm package
         working-directory: plugins/pi
         run: npm pack --dry-run
+
+  windows:
+    name: Test the shell handoff on Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up mise
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          minimum_release_age: 3d
+          auto_update: true
+          install: true
+          install_args: go
+          cache: true
+
+      - name: Test
+        run: go test -tags=integration ./internal/shell/ ./internal/cmd/ -run "TestShell|TestDestination|TestRm|TestMerge|TestRebranch"

@@ -12,15 +12,17 @@ func newShellCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:       "shell <shell>",
 		Short:     "Output shell integration",
-		ValidArgs: []string{"bash", "zsh"},
+		ValidArgs: []string{"bash", "zsh", "powershell"},
 		Long: `Output shell integration script for the specified shell.
 
 Supported shells:
-  bash   Bash wrapper function and completions
-  zsh    Zsh wrapper function and completions
+  bash          Bash wrapper function and completions
+  zsh           Zsh wrapper function and completions
+  powershell    PowerShell wrapper function and completions
 
 Usage:
   eval "$(wt shell zsh)"
+  git wt shell powershell | Out-String | Invoke-Expression
 
 Add to your shell's rc file for persistent integration.`,
 		Args: cobra.ExactArgs(1),
@@ -33,6 +35,9 @@ Add to your shell's rc file for persistent integration.`,
 			case "zsh":
 				_, _ = fmt.Fprint(out, shell.ZshWrapper())
 				return cmd.Root().GenZshCompletion(out)
+			case "powershell":
+				_, _ = fmt.Fprint(out, shell.PowerShellWrapper())
+				return cmd.Root().GenPowerShellCompletionWithDesc(out)
 			default:
 				return fmt.Errorf("unsupported shell: %s", args[0])
 			}

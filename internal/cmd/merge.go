@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/thurstonsand/wt/internal/config"
-	"github.com/thurstonsand/wt/internal/shell"
 	"github.com/thurstonsand/wt/internal/worktree"
 )
 
@@ -51,7 +50,7 @@ On conflict, the worktree is preserved for manual resolution.`,
 				return fmt.Errorf("%w: --squash, --rebase, and --staged are mutually exclusive", ErrInvalidFlagCombination)
 			}
 
-			mgr, err := defaultManager()
+			mgr, err := managerFromMain()
 			if err != nil {
 				return err
 			}
@@ -74,28 +73,28 @@ On conflict, the worktree is preserved for manual resolution.`,
 			result, err := mgr.Merge(mergeOpts)
 			if err != nil {
 				if result != nil && result.ConflictPath != "" {
-					shell.PrintWithCD(result.ConflictPath)
+					printDestination(cmd, result.ConflictPath)
 				}
 				return err
 			}
 
-			out := cmd.OutOrStdout()
 			if opts.deferRemoval {
-				_, _ = fmt.Fprintln(out, result.WorktreePath)
-				shell.PrintWithCD(result.TargetPath)
+				printDestination(cmd, result.WorktreePath)
+				printDestination(cmd, result.TargetPath)
 				return nil
 			}
+			msg := cmd.ErrOrStderr()
 			switch result.Mode {
 			case config.MergeModeSquash, config.MergeModeRebase:
-				_, _ = fmt.Fprintf(out, "Merged %q into %q\n", result.WorktreeName, result.TargetBranch)
+				_, _ = fmt.Fprintf(msg, "Merged %q into %q\n", result.WorktreeName, result.TargetBranch)
 				for _, c := range result.Commits {
-					_, _ = fmt.Fprintf(out, "  %s %s\n", c.Hash, c.Subject)
+					_, _ = fmt.Fprintf(msg, "  %s %s\n", c.Hash, c.Subject)
 				}
 			case config.MergeModeStaged:
-				_, _ = fmt.Fprintf(out, "Applied changes from %q onto %q (%d files)\n",
+				_, _ = fmt.Fprintf(msg, "Applied changes from %q onto %q (%d files)\n",
 					result.WorktreeName, result.TargetBranch, result.FileCount)
 			}
-			shell.PrintWithCD(result.TargetPath)
+			printDestination(cmd, result.TargetPath)
 			return nil
 		},
 	}

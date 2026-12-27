@@ -5,7 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/thurstonsand/wt/internal/shell"
 	"github.com/thurstonsand/wt/internal/worktree"
 )
 
@@ -24,7 +23,7 @@ If run from within a worktree, the name argument is optional.
 Fails if the worktree has uncommitted changes unless -f is used.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			mgr, err := defaultManager()
+			mgr, err := managerFromMain()
 			if err != nil {
 				return err
 			}
@@ -46,17 +45,16 @@ Fails if the worktree has uncommitted changes unless -f is used.`,
 				return err
 			}
 
-			out := cmd.OutOrStdout()
 			if validateOnly {
-				_, _ = fmt.Fprintln(out, result.WorktreePath)
+				printDestination(cmd, result.WorktreePath)
 				if result.TargetPath != "" {
-					shell.PrintWithCD(result.TargetPath)
+					printDestination(cmd, result.TargetPath)
 				}
 				return nil
 			}
-			_, _ = fmt.Fprintf(out, "Removed worktree %q\n", result.WorktreeName)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Removed worktree %q\n", result.WorktreeName)
 			if result.TargetPath != "" {
-				shell.PrintWithCD(result.TargetPath)
+				printDestination(cmd, result.TargetPath)
 			}
 			return nil
 		},

@@ -75,8 +75,8 @@ JS''',
 ]
 
 [tasks.build]
-description = "Build binary to bin/wt"
-run = "go build -o bin/wt ."
+description = "Build binary to bin/wt and bin/git-wt"
+run = ["go build -o bin/ .", "go build -o bin/git-wt$(go env GOEXE) ."]
 
 [tasks.test]
 description = "Run unit tests"
@@ -190,7 +190,7 @@ run = "rm -rf bin/ dist/ coverage.out coverage.html"
 [tasks.install]
 description = "Build and copy to GOPATH/bin"
 depends = ["build"]
-run = "cp bin/wt $(go env GOPATH)/bin/"
+run = "cp bin/* $(go env GOPATH)/bin/"
 
 [tasks.update-deps]
 description = "Upgrade Go modules and pinned tools, refreshing both lockfiles"
