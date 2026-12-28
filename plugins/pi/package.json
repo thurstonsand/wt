@@ -1,6 +1,6 @@
 {
   "name": "@thurstonsand/pi-wt",
-  "version": "1.19.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "Run wt on the session machine and move the conversation with its worktree.",
   "license": "MIT",

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-28
+
 ### Added
 
 - `wt` works on Windows. Add `git wt shell powershell | Out-String | Invoke-Expression` to your PowerShell `$PROFILE`, or use the bash integration in Git Bash
