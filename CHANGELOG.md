@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-28
+
 ### Fixed
 
 - `go install` can install 2.x again, from a new path: `go install github.com/thurstonsand/wt/v2@latest`. The old path stays on 1.19.0
