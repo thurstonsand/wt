@@ -32,7 +32,12 @@ func TestDestinationIsAloneOnStdout(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	trees := filepath.ToSlash(filepath.Join(os.Getenv("WT_HOME"), "worktrees", filepath.Base(r.Dir)))
+	// The temp directory can be a symlink on macOS or a short name on Windows; wt prints the real path.
+	wtHome, err := filepath.EvalSymlinks(os.Getenv("WT_HOME"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	trees := filepath.ToSlash(filepath.Join(wtHome, "worktrees", filepath.Base(r.Dir)))
 	main := stdout("path")
 
 	if got, want := stdout("fork", "feature"), trees+"/feature\n"; got != want {
