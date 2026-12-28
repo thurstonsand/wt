@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/thurstonsand/wt/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/config"
 )
 
 // RunPostCreateHooks runs built-in and custom hooks after worktree creation.

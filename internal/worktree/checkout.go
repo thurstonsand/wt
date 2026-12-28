@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/thurstonsand/wt/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/git"
 )
 
 // CheckoutOptions configures worktree checkout of an existing branch.

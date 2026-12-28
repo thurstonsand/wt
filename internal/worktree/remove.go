@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/thurstonsand/wt/internal/config"
-	"github.com/thurstonsand/wt/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/git"
 )
 
 // RemoveOptions configures worktree removal.

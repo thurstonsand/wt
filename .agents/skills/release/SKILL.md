@@ -64,7 +64,7 @@ Do not report success until the binary and npm jobs in the release workflow pass
 Prove the Go module tag, GitHub artifacts, Homebrew cask, and npm package all carry the release version:
 
 ```bash
-go list -m github.com/thurstonsand/wt@latest
+go list -m github.com/thurstonsand/wt/v2@latest
 
 gh release view vX.Y.Z
 brew update

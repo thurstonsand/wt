@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
 )
 
 func TestCommonDir(t *testing.T) {

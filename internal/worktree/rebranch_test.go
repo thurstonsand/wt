@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/config"
-	"github.com/thurstonsand/wt/internal/git"
-	"github.com/thurstonsand/wt/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
 )
 
 // rebranchEnv wires a repo + bare origin + manager for rebranch tests.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/config"
 )
 
 type call struct {

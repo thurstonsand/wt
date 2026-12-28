@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
 )
 
 func TestDiffCachedEmpty(t *testing.T) {

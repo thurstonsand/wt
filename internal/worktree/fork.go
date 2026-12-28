@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/thurstonsand/wt/internal/config"
-	"github.com/thurstonsand/wt/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/git"
 )
 
 // ErrCleanWithBase is returned when --no-clean is used with --base.

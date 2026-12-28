@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/testutil"
-	"github.com/thurstonsand/wt/internal/worktree"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/worktree"
 )
 
 func TestListNoWorktrees(t *testing.T) {

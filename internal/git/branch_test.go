@@ -5,7 +5,7 @@ package git
 import (
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
 )
 
 func TestCurrentBranch(t *testing.T) {

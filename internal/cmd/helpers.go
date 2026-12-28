@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/thurstonsand/wt/internal/worktree"
+	"github.com/thurstonsand/wt/v2/internal/worktree"
 )
 
 // printDestination puts the directory the caller should move to alone on

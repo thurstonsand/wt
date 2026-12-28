@@ -10,7 +10,7 @@ import (
 	"charm.land/huh/v2"
 	"github.com/mattn/go-isatty"
 
-	"github.com/thurstonsand/wt/internal/worktree"
+	"github.com/thurstonsand/wt/v2/internal/worktree"
 )
 
 func isInteractive() bool {

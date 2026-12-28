@@ -31,6 +31,7 @@ current="$(sed -n 's/^## \[\([0-9][0-9.]*\)\] - .*$/\1/p' "$changelog" | head -1
 if [[ "$version" == "$current" || "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" ]]; then
   die "$version is not newer than $current"
 fi
+[[ "$(head -1 go.mod)" == *"/v${version%%.*}" ]] || die "go.mod's module path must end in /v${version%%.*}, or go install can't find $tag"
 unreleased="$(awk '$0 == "## [Unreleased]" { inside = 1; next } inside && /^## / { exit } inside && NF' "$changelog")"
 [[ -n "$unreleased" ]] || die "## [Unreleased] is empty; write the release's entries first"
 

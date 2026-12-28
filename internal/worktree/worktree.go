@@ -3,7 +3,7 @@ package worktree
 import (
 	"strings"
 
-	"github.com/thurstonsand/wt/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/git"
 )
 
 // Worktree represents a git worktree with its metadata and git operations.

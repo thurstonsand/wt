@@ -7,8 +7,8 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/thurstonsand/wt/internal/config"
-	"github.com/thurstonsand/wt/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/git"
 )
 
 // FindStale scans all managed worktree directories and returns those

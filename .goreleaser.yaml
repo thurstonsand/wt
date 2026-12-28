@@ -19,7 +19,7 @@ builds:
     flags:
       - -trimpath
     ldflags:
-      - -s -w -X github.com/thurstonsand/wt/internal/cmd.version=v{{ .Version }}
+      - -s -w -X github.com/thurstonsand/wt/v2/internal/cmd.version=v{{ .Version }}
 
   # The same binary under the name git dispatches `git wt` to. On Windows it is
   # the only usable name, since Windows Terminal claims `wt`.

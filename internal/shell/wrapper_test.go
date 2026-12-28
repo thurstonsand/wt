@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
 )
 
 // Every shell runs this same text, so a command that needs different spelling

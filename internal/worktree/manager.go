@@ -7,8 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/thurstonsand/wt/internal/config"
-	"github.com/thurstonsand/wt/internal/git"
+	"github.com/thurstonsand/wt/v2/internal/config"
+	"github.com/thurstonsand/wt/v2/internal/git"
 )
 
 // CommandRunner executes external commands in a given directory.

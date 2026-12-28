@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/thurstonsand/wt/internal/cmd"
+	"github.com/thurstonsand/wt/v2/internal/cmd"
 )
 
 func main() {

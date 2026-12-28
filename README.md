@@ -11,7 +11,7 @@ brew install thurstonsand/tap/wt
 Or with Go:
 
 ```bash
-go install github.com/thurstonsand/wt@latest
+go install github.com/thurstonsand/wt/v2@latest
 ```
 
 That installs only `wt`. The plugins below run `git wt`, so also link or copy it as `git-wt` in the same directory.

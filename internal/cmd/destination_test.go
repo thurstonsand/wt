@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/thurstonsand/wt/internal/testutil"
+	"github.com/thurstonsand/wt/v2/internal/testutil"
 )
 
 // Shell wrappers, plugins and agents all take stdout as the directory to move

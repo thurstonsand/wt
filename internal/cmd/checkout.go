@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/thurstonsand/wt/internal/worktree"
+	"github.com/thurstonsand/wt/v2/internal/worktree"
 )
 
 func newCheckoutCmd() *cobra.Command {
