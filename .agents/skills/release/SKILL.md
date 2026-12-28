@@ -20,28 +20,7 @@ Release only when something user-facing shipped. Pick the bump by the versioning
 
 ## 2. Review `## [Unreleased]`
 
-The section records **user-facing** changes only — what someone running the tool would notice. Exclude internal mechanics: refactors, test/build/lint/CI chores, dependency bumps, anything invisible from outside. A `chore`/`refactor`/`test` commit is out; a `feat`/`fix` is usually in, reworded for the user.
-
-Shape, under `## [Unreleased]`:
-
-```markdown
-<one-line headline — only for a marquee feature; omit the line entirely otherwise>
-
-### Added
-
-### Changed
-
-### Fixed
-
-### Removed
-```
-
-Rules:
-
-- Omit the headline unless something major lands.
-- Omit any section with no entries.
-- Describe the new behavior, not the implementation. Write for the reader who runs the tool, not the one who edits it.
-- One bullet per user-visible change; fold related commits together.
+A `chore`/`refactor`/`test` commit is usually out; a `feat`/`fix` is usually in, reworded for the user.
 
 Completion criterion: every commit from step 1 is either represented in a bullet or consciously excluded as internal — none left unexamined.
 

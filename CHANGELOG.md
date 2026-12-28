@@ -4,7 +4,7 @@
 
 ### Changed
 
-- The `@thurstonsand/pi-wt` package now appears in npm searches for the `pi-roam-plugin` keyword after publishing.
+- `@thurstonsand/pi-wt` now appears in npm searches for `pi-roam-plugin`
 
 ## [1.19.0] - 2026-12-22
 
