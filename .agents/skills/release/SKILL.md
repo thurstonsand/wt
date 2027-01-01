@@ -1,13 +1,13 @@
 ---
 name: release
-description: Cut a release for wt — review the changelog, run the release task, and verify every channel. Use when the user wants to release, cut or publish a version, or tag a release.
+description: Cut a release for wt — write the release notes, run the release task, and verify every channel. Use when the user wants to release, cut or publish a version, or tag a release.
 ---
 
 # Cut a Release
 
 A release is an annotated **git tag** `vX.Y.Z` whose message is that version's changelog section, verbatim. `mise run release X.Y.Z` creates it; pushing it publishes signed binaries to a GitHub Release, updates the Homebrew tap, and publishes the matching `@thurstonsand/pi-wt` version to npm, which ships `CHANGELOG.md` so Pi shows the new entries after an update.
 
-`CHANGELOG.md` follows one standard, checked by `mise run lint:changelog`: `## [Unreleased]` on top, then `## [X.Y.Z] - YYYY-MM-DD` sections, newest first. Changes add their entries under `## [Unreleased]` as they land.
+`CHANGELOG.md` follows one standard, checked by `mise run lint:changelog`: `## [Unreleased]` on top, then `## [X.Y.Z] - YYYY-MM-DD` sections, newest first.
 
 ## 1. Determine the version
 
@@ -18,13 +18,9 @@ git log <last-tag>..HEAD --oneline
 
 Release only when something user-facing shipped. Pick the bump by the versioning rule in `docs/release.md`. State the resulting `X.Y.Z` before continuing.
 
-## 2. Review `## [Unreleased]`
+## 2. Write the release notes
 
-A `chore`/`refactor`/`test` commit is usually out; a `feat`/`fix` is usually in, reworded for the user.
-
-Completion criterion: every commit from step 1 is either represented in a bullet or consciously excluded as internal — none left unexamined.
-
-If the section needed edits, commit them as `docs(changelog): …`, push to `main`, and wait for its CI to pass: the release task refuses anything else.
+Write them under `## [Unreleased]` in `CHANGELOG.md`, and leave that heading for the release task to date. Commit any edits as `docs(changelog): …`, push to `main`, and wait for its CI to pass: the release task refuses anything else.
 
 ## 3. Run the release task
 
