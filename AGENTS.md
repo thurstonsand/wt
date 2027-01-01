@@ -23,18 +23,6 @@ see @CONTEXT.md for domain definitions for this project.
 - Never lie on destructive actions: irreversible changes should always be clearly indicated
 - Get loud before violating a rule: flag clearly and get approval before breaking any of these tenets
 
-## Features
-
-- `wt` commands: `fork`, `checkout/co`, `merge`, `rebase`, `rebranch`, `rm`, `list/ls`, `path`, `prune`, `config`, `shell`
-- dirty-state transfer on fork
-- merge strategies: rebase, squash, or staged
-- parent/child relationships between branches
-- config file for behavioral options
-- Claude Code integration: SKILL.md, hooks
-- pi integration: SKILL.md, `/wt` and `/mv` session migration
-- shell integration: completion, `wt cd`, auto-cd
-- global prune of orphaned dirs/branches
-
 ## Developer Notes
 
 see @DEV.md for coding style.

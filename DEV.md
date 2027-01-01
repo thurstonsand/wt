@@ -8,29 +8,22 @@ mise trust && mise bootstrap
 
 ## Commands
 
-If `mise` is unavailable, inform the user. Always prefer these tasks over running anything directly.
+Use these tasks instead of the tools they wrap; most do more than the plain command. If `mise` is unavailable, tell the user.
 
 ```bash
-mise run build          # Build binary to bin/wt
-mise run test           # Run unit tests
-mise run test:int       # Run unit+integration tests (//go:build integration)
-mise run test:coverage  # Generate coverage.html
-mise run check          # Run all lint and consistency checks
-mise run lint           # Every lint:* check at once
-mise run lint:go        # Or one: lint:versions, lint:go, lint:actions, lint:markdown, lint:pi
-mise run fix            # Auto-fix lint and formatting issues
-mise run wt -- [ARGS]   # Run wt with arguments: mise run wt -- --version
-mise run install        # Build and copy to $(go env GOPATH)/bin
-mise run update-deps    # Upgrade Go modules + pinned tools, refresh lockfiles
-mise run release-check  # Build snapshot release artifacts and dry-run npm packaging
-mise run release X.Y.Z  # Release [Unreleased] as X.Y.Z: commit, tag, push (see the release skill)
-mise run clean          # Remove build and coverage artifacts
+mise run build     # go build for both binaries: bin/wt and bin/git-wt, which the plugins run
+mise run test      # Go unit tests, then build, then the Pi and Roam plugin tests
+mise run test:int  # Same, plus the Go tests tagged `integration`, which plain `go test` skips
+mise run check     # golangci-lint, go.mod tidiness, Go version, workflows, Markdown, changelog, Renovate config, Pi lint + types + lockfile
+mise run fix       # Auto-fix Go, go.mod, workflows, Pi, and Markdown
+mise run wt -- ls  # Run wt from this checkout's source, not the installed one
+mise run install   # Build, then copy both binaries to $(go env GOPATH)/bin; `go install` omits git-wt
 ```
 
-Run a single test:
+Run a single test, including integration tests:
 
 ```bash
-go test -v -run TestRootCommand ./internal/cmd/...
+go test -tags=integration -v -run TestRootCommand ./internal/cmd/...
 ```
 
 ## Data locations
