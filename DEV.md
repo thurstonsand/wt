@@ -41,7 +41,3 @@ go test -tags=integration -v -run TestRootCommand ./internal/cmd/...
 ## Testing
 
 Integration tests (`//go:build integration`) should use helpers from `internal/testutil`.
-
-## Changelog
-
-A user-facing change adds its entry under `## [Unreleased]` in `CHANGELOG.md`. Released sections are `## [X.Y.Z] - YYYY-MM-DD`, newest first. `mise run check` includes `lint:changelog`, which checks that the latest release matches `plugins/pi/package.json` and the Claude Code `plugin.json`, and that Pi's reader recognizes every release. `@thurstonsand/pi-wt` ships this file, so Pi shows the entries after an update.
